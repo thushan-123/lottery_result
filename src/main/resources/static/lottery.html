@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lottery Results</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        select { padding: 8px; margin: 10px 0; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+    </style>
+</head>
+<body>
+<h2>Check Lottery Results</h2>
+<label for="lottery">Select Lottery:</label>
+<select id="lottery">
+    <option value="jayoda">Jayoda</option>
+    <option value="govisetha">Govisetha</option>
+    <option value="lotteries">All Lotteries</option>
+</select>
+
+<div id="results"></div>
+
+<script>
+    async function fetchResults(lottery) {
+      let url = `http://localhost:8080/api/v1/lottery/${lottery}`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Network response was not ok");
+        const data = await res.json();
+
+        if (!data || data.length === 0) {
+          document.getElementById('results').innerHTML = "<p>No results found</p>";
+          return;
+        }
+
+        let html = "<table><tr>";
+        for (let key in data[0]) html += `<th>${key}</th>`;
+        html += "</tr>";
+        data.forEach(row => {
+          html += "<tr>";
+          for (let key in row) html += `<td>${row[key]}</td>`;
+          html += "</tr>";
+        });
+        html += "</table>";
+
+        document.getElementById('results').innerHTML = html;
+      } catch (err) {
+        console.error(err);
+        document.getElementById('results').innerHTML = "<p>Error fetching results</p>";
+      }
+    }
+
+
+    document.getElementById('lottery').addEventListener('change', function() {
+      const selected = this.value;
+      const newUrl = new URL(window.location);
+      newUrl.searchParams.set('categorie', selected);
+      window.history.replaceState({}, '', newUrl); // update URL without reload
+      fetchResults(selected);
+    });
+
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const category = params.get('categorie') || "jayoda"; // default jayoda
+      document.getElementById('lottery').value = category;
+      fetchResults(category);
+    });
+</script>
+</body>
+</html>
